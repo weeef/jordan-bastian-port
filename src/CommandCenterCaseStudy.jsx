@@ -7,8 +7,8 @@ const REPO = 'https://github.com/weeef/ai-command-center';
 
 const Section = ({ title, children }) => (
   <section className="mt-14">
-    <h2 className="text-2xl font-bold text-slate-900 mb-4">{title}</h2>
-    <div className="space-y-4 text-slate-600 leading-relaxed">{children}</div>
+    <h2 className="font-display text-2xl font-bold text-fg mb-4">{title}</h2>
+    <div className="space-y-4 text-dim leading-relaxed">{children}</div>
   </section>
 );
 
@@ -16,25 +16,25 @@ const Shot = ({ src, alt, children }) => {
   const [open, setOpen] = useState(false);
   return (
     <figure className="mt-10">
-      <div className="rounded-xl overflow-hidden border border-slate-800 shadow-xl">
+      <div className="rounded-xl overflow-hidden border border-edge shadow-xl">
         <ZoomableShot src={src} alt={alt} loading="lazy" onOpen={() => setOpen(true)} className="w-full aspect-video bg-black" />
       </div>
-      <figcaption className="mt-3 text-sm text-slate-500">{children}</figcaption>
+      <figcaption className="mt-3 text-sm text-dim">{children}</figcaption>
       {open && <Lightbox images={[{ src, alt, caption: children }]} onClose={() => setOpen(false)} />}
     </figure>
   );
 };
 
 const Table = ({ head, rows }) => (
-  <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+  <div className="overflow-x-auto rounded-xl border border-edge bg-panel">
     <table className="w-full text-sm text-left">
-      <thead className="bg-slate-100 text-slate-700">
+      <thead className="bg-raise text-fg">
         <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}</tr>
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r[0]} className="border-t border-slate-100">
-            {r.map((c, i) => <td key={head[i]} className={`px-4 py-3 ${i === 0 ? 'text-slate-900' : 'tabular-nums whitespace-nowrap'}`}>{c}</td>)}
+          <tr key={r[0]} className="border-t border-edge">
+            {r.map((c, i) => <td key={head[i]} className={`px-4 py-3 ${i === 0 ? 'text-fg' : 'tabular-nums whitespace-nowrap'}`}>{c}</td>)}
           </tr>
         ))}
       </tbody>
@@ -50,33 +50,33 @@ const RESULTS = [
 
 export default function CommandCenterCaseStudy() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-violet-500 selection:text-white">
-      <nav className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-canvas text-fg font-sans selection:bg-accent selection:text-accent-ink">
+      <nav className="border-b border-edge bg-panel">
         <div className="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between text-sm font-medium">
-          <a href="/#projects" className="flex items-center text-slate-600 hover:text-violet-700 transition-colors"><ArrowLeft className="w-4 h-4 mr-2" /> Jordan Bastian</a>
-          <a href={REPO} target="_blank" rel="noreferrer" className="flex items-center text-slate-600 hover:text-violet-700 transition-colors"><Github className="w-4 h-4 mr-2" /> Source</a>
+          <a href="/#work" className="flex items-center text-dim hover:text-accent transition-colors"><ArrowLeft className="w-4 h-4 mr-2" /> Jordan Bastian</a>
+          <a href={REPO} target="_blank" rel="noreferrer" className="flex items-center text-dim hover:text-accent transition-colors"><Github className="w-4 h-4 mr-2" /> Source</a>
         </div>
       </nav>
 
       <main className="max-w-3xl mx-auto px-6 py-16">
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">AI Command Center</h1>
-        <p className="mt-5 text-xl text-slate-600 leading-relaxed">
+        <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">AI Command Center</h1>
+        <p className="mt-5 text-xl text-dim leading-relaxed">
           A control panel for running AI models on your own PC, with a memory every model shares and a team of coding agents you stay in charge of.
         </p>
-        <p className="mt-4 text-sm text-slate-500">November 2026 · Python, JavaScript, SQLite, llama.cpp · Built with Claude as a coding partner</p>
+        <p className="mt-4 text-sm text-dim">November 2026 · Python, JavaScript, SQLite, llama.cpp · Built with Claude as a coding partner</p>
 
         <dl className="mt-10 grid sm:grid-cols-3 gap-4">
           {RESULTS.map(([n, label]) => (
-            <div key={n} className="flex flex-col-reverse justify-end bg-white border border-slate-200 rounded-xl p-5">
-              <dt className="mt-1 text-sm text-slate-600">{label}</dt>
-              <dd className="text-3xl font-bold text-violet-700">{n}</dd>
+            <div key={n} className="flex flex-col-reverse justify-end bg-panel border border-edge rounded-xl p-5">
+              <dt className="mt-1 text-sm text-dim">{label}</dt>
+              <dd className="font-display text-3xl font-bold text-accent">{n}</dd>
             </div>
           ))}
         </dl>
 
         <Section title="The problem">
           <p>Open AI models are now good enough to run at home, and running them yourself keeps your conversations private. The experience around them is rough, though. You manage command-line settings that depend on your exact graphics card, each chat starts from nothing, and your coding tools don't know what your chat window knows.</p>
-          <p>This project was my attempt at something similar to <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noreferrer" className="font-medium text-violet-700 underline underline-offset-2 hover:text-violet-900">Hermes Agent</a>, the open-source assistant from Nous Research, built my own way. My version centers on models running on my own PC, a memory I can see and edit, and coding agents that wait for me to merge their work.</p>
+          <p>This project was my attempt at something similar to <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noreferrer" className="font-medium text-accent underline underline-offset-2 hover:text-fg">Hermes Agent</a>, the open-source assistant from Nous Research, built my own way. My version centers on models running on my own PC, a memory I can see and edit, and coding agents that wait for me to merge their work.</p>
         </Section>
 
         <Shot src="/images/command-center/brain.jpg" alt="The memory tab drawn as a brain, with memories as neurons grouped by topic">
@@ -106,9 +106,9 @@ export default function CommandCenterCaseStudy() {
         <Section title="Decision 3: agents do the work, a person merges it">
           <p>The team tab takes one goal and splits it between coding agents. Three rules keep that manageable:</p>
           <ul className="list-disc pl-5 space-y-2">
-            <li><strong className="text-slate-900">No shared files.</strong> A plan is refused if two agents own the same path.</li>
-            <li><strong className="text-slate-900">Separate copies.</strong> Each agent works on its own branch in its own folder.</li>
-            <li><strong className="text-slate-900">No automatic merges.</strong> You see the changes and test results, then merge, send back or discard.</li>
+            <li><strong className="text-fg">No shared files.</strong> A plan is refused if two agents own the same path.</li>
+            <li><strong className="text-fg">Separate copies.</strong> Each agent works on its own branch in its own folder.</li>
+            <li><strong className="text-fg">No automatic merges.</strong> You see the changes and test results, then merge, send back or discard.</li>
           </ul>
           <p>Claude can also act as lead: it plans the work and checks each part, while the local models write the code. In one live run on a small test project, two local agents finished their parts in about 3 and 8 minutes. Claude's planning and review took 17 seconds and would have cost about $0.06 at API prices.</p>
         </Section>
@@ -118,8 +118,8 @@ export default function CommandCenterCaseStudy() {
         </Shot>
 
         <Section title="What went wrong">
-          <p><strong className="text-slate-900">A security hole.</strong> A review pass turned up a serious one. The app only listens on your own PC, but any web page open in your browser could have hidden a command inside a refused request, and the server would have run it. It could have deleted chats or changed settings. The fix closes the connection whenever a request wasn't read in full, and a test now covers it.</p>
-          <p><strong className="text-slate-900">Plans that looked fine on paper.</strong> The first live plan gave both tasks to one agent. Validation caught it, and the planner now gets one retry with the broken rule explained. In a later run an agent failed because its instructions didn't fit in the model's context, so the app now refuses that setup and says why.</p>
+          <p><strong className="text-fg">A security hole.</strong> A review pass turned up a serious one. The app only listens on your own PC, but any web page open in your browser could have hidden a command inside a refused request, and the server would have run it. It could have deleted chats or changed settings. The fix closes the connection whenever a request wasn't read in full, and a test now covers it.</p>
+          <p><strong className="text-fg">Plans that looked fine on paper.</strong> The first live plan gave both tasks to one agent. Validation caught it, and the planner now gets one retry with the broken rule explained. In a later run an agent failed because its instructions didn't fit in the model's context, so the app now refuses that setup and says why.</p>
         </Section>
 
         <Section title="What isn't proven yet">
@@ -131,9 +131,9 @@ export default function CommandCenterCaseStudy() {
           <p>Next, I'd run the agent team on a larger real project, then watch someone else set the app up from scratch on their own PC.</p>
         </Section>
 
-        <div className="mt-16 pt-8 border-t border-slate-200 flex flex-wrap gap-3">
-          <a href={REPO} target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-white bg-slate-900 px-5 py-3 rounded-lg hover:bg-slate-700 transition-colors"><Github className="w-4 h-4 mr-2" /> View the source</a>
-          <a href="/#projects" className="flex items-center text-sm font-medium text-slate-700 bg-white border border-slate-200 px-5 py-3 rounded-lg hover:bg-slate-100 transition-colors">More projects</a>
+        <div className="mt-16 pt-8 border-t border-edge flex flex-wrap gap-3">
+          <a href={REPO} target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-accent-ink bg-accent font-semibold px-5 py-3 rounded-lg hover:bg-accent/90 transition-colors"><Github className="w-4 h-4 mr-2" /> View the source</a>
+          <a href="/#work" className="flex items-center text-sm font-medium text-fg bg-panel border border-edge px-5 py-3 rounded-lg hover:bg-raise transition-colors">More projects</a>
         </div>
       </main>
     </div>
