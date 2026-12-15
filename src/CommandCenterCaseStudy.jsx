@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import Github from './GithubIcon.jsx';
+import Lightbox, { ZoomableShot } from './Lightbox.jsx';
 
 const REPO = 'https://github.com/weeef/ai-command-center';
 
@@ -10,12 +12,18 @@ const Section = ({ title, children }) => (
   </section>
 );
 
-const Shot = ({ src, alt, children }) => (
-  <figure className="mt-10">
-    <img src={src} alt={alt} loading="lazy" className="w-full aspect-video rounded-xl border border-slate-800 shadow-xl bg-black" />
-    <figcaption className="mt-3 text-sm text-slate-500">{children}</figcaption>
-  </figure>
-);
+const Shot = ({ src, alt, children }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <figure className="mt-10">
+      <div className="rounded-xl overflow-hidden border border-slate-800 shadow-xl">
+        <ZoomableShot src={src} alt={alt} loading="lazy" onOpen={() => setOpen(true)} className="w-full aspect-video bg-black" />
+      </div>
+      <figcaption className="mt-3 text-sm text-slate-500">{children}</figcaption>
+      {open && <Lightbox images={[{ src, alt, caption: children }]} onClose={() => setOpen(false)} />}
+    </figure>
+  );
+};
 
 const Table = ({ head, rows }) => (
   <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">

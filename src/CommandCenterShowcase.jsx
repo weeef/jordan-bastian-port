@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BrainCircuit, Cpu, FileText, GitBranch, ShieldCheck } from 'lucide-react';
 import Github from './GithubIcon.jsx';
+import Lightbox, { ZoomableShot } from './Lightbox.jsx';
 
 const REPO = 'https://github.com/weeef/ai-command-center';
 
@@ -56,6 +57,7 @@ const POINTS = [
 
 export default function CommandCenterShowcase() {
   const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
   const shot = SHOTS[active];
 
   return (
@@ -68,7 +70,7 @@ export default function CommandCenterShowcase() {
             <span className="w-3 h-3 rounded-full bg-slate-600" />
             <span className="ml-3 text-xs font-medium text-slate-400">AI Command Center · {shot.label}</span>
           </div>
-          <img src={shot.src} alt={shot.alt} loading="lazy" className="w-full aspect-video object-cover bg-black" />
+          <ZoomableShot src={shot.src} alt={shot.alt} loading="lazy" onOpen={() => setOpen(true)} className="w-full aspect-video object-cover bg-black" />
         </div>
         <figcaption className="mt-3 text-sm text-slate-500 min-h-[3.75rem]">{shot.caption}</figcaption>
         <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="AI Command Center screenshots">
@@ -85,6 +87,7 @@ export default function CommandCenterShowcase() {
           ))}
         </div>
       </figure>
+      {open && <Lightbox images={SHOTS} start={active} onClose={() => setOpen(false)} />}
 
       <div className="space-y-8 mt-8">
         <div className="space-y-6">

@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import CommandCenterShowcase from './CommandCenterShowcase.jsx';
 import Github from './GithubIcon.jsx';
+import Lightbox, { ZoomableShot } from './Lightbox.jsx';
 
 const Linkedin = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -152,7 +153,7 @@ export default function Portfolio() {
               <div className="space-y-2 text-center">
                 <div className="flex items-center justify-center space-x-2 text-slate-600">
                   <MapPin className="w-4 h-4 text-indigo-500" />
-                  <span className="font-medium">Minneapolis, MN</span>
+                  <span className="font-medium">Seattle, WA</span>
                 </div>
                 <div className="flex items-center justify-center space-x-2 text-slate-400 text-sm">
                   <Home className="w-4 h-4" />
@@ -802,7 +803,7 @@ export default function Portfolio() {
           <div className="w-full h-80 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative group">
             <div className="absolute inset-0 bg-indigo-500/10 pointer-events-none group-hover:bg-transparent transition-colors z-10"></div>
             <iframe 
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d180943.4357754687!2d-93.38520286663364!3d44.9706753177651!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x52b333909377bbbd%3A0x939fc9842f351f87!2sMinneapolis%2C%20MN!5e0!3m2!1sen!2sus!4v1717200000000!5m2!1sen!2sus" 
+              src="https://www.google.com/maps?q=Seattle,+WA&z=11&output=embed" 
               width="100%" 
               height="100%" 
               style={{ border: 0 }} 
@@ -817,7 +818,7 @@ export default function Portfolio() {
         <div className="max-w-6xl mx-auto mt-20 pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center text-slate-500 text-sm gap-4">
           <p>© 2026 Jordan Bastian. All rights reserved.</p>
           <div className="flex gap-8">
-            <span className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Minneapolis, MN</span>
+            <span className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Seattle, WA</span>
             <span className="flex items-center gap-2"><Globe className="w-4 h-4" /> Open to Remote</span>
           </div>
         </div>
@@ -902,24 +903,7 @@ export default function Portfolio() {
         </div>
       )}
 
-      {selectedImage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-sm" onClick={() => setSelectedImage(null)}>
-          <div className="relative max-w-5xl max-h-[90vh] flex flex-col items-center">
-            <button 
-              onClick={() => setSelectedImage(null)} 
-              className="absolute -top-12 right-0 text-white hover:text-slate-300 bg-slate-800/50 p-2 rounded-full transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <img 
-              src={selectedImage} 
-              alt="Expanded view" 
-              className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
-              onClick={e => e.stopPropagation()} 
-            />
-          </div>
-        </div>
-      )}
+      {selectedImage && <Lightbox images={[{ src: selectedImage }]} onClose={() => setSelectedImage(null)} />}
 
     </div>
   );
@@ -937,6 +921,7 @@ const HABIT_SHOTS = [
 
 function HabitShowcase() {
   const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
   const shot = HABIT_SHOTS[active];
 
   return (
@@ -949,7 +934,7 @@ function HabitShowcase() {
             <span className="w-3 h-3 rounded-full bg-slate-600" />
             <span className="ml-3 text-xs font-medium text-slate-400">Habit · {shot.label}</span>
           </div>
-          <img src={shot.src} alt={shot.alt} className="w-full aspect-video object-cover bg-slate-100" />
+          <ZoomableShot src={shot.src} alt={shot.alt} onOpen={() => setOpen(true)} className="w-full aspect-video object-cover bg-slate-100" />
         </div>
         <figcaption className="mt-3 text-sm text-slate-500 min-h-[3.75rem]">{shot.caption}</figcaption>
         <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="Habit screenshots">
@@ -966,6 +951,7 @@ function HabitShowcase() {
           ))}
         </div>
       </figure>
+      {open && <Lightbox images={HABIT_SHOTS} start={active} onClose={() => setOpen(false)} />}
 
       <div className="space-y-8 mt-8">
         <div className="space-y-6">
