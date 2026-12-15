@@ -54,10 +54,8 @@ const Linkedin = ({ className }) => (
 );
 
 // Shows a page at a fixed desktop size (width x height), scaled down to fit the available width.
-// Until it's clicked it shows a screenshot, so the whole app doesn't load with the page.
-const ScaledFrame = ({ src, title, width, height, poster }) => {
+const ScaledFrame = ({ src, title, width, height }) => {
   const [scale, setScale] = useState(1);
-  const [started, setStarted] = useState(false);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -70,23 +68,13 @@ const ScaledFrame = ({ src, title, width, height, poster }) => {
 
   return (
     <div ref={ref} className="relative w-full overflow-hidden bg-[#0e0e0c]" style={{ height: height * scale }}>
-      {started ? (
-        <iframe
-          src={src}
-          title={title}
-          className="absolute top-0 left-0 border-0 origin-top-left"
-          style={{ width, height, transform: `scale(${scale})` }}
-        />
-      ) : (
-        <button onClick={() => setStarted(true)} className="absolute inset-0 w-full h-full group/demo" aria-label={`Start the ${title}`}>
-          <img src={poster} alt="" loading="lazy" className="w-full h-full object-cover object-top opacity-60 group-hover/demo:opacity-75 transition-opacity" />
-          <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex items-center gap-2 bg-amber-400 text-slate-900 font-semibold px-6 py-3 rounded-lg shadow-xl group-hover/demo:bg-amber-300 transition-colors">
-              <Car className="w-5 h-5" /> Try the live demo
-            </span>
-          </span>
-        </button>
-      )}
+      <iframe
+        src={src}
+        title={title}
+        loading="lazy"
+        className="absolute top-0 left-0 border-0 origin-top-left"
+        style={{ width, height, transform: `scale(${scale})` }}
+      />
     </div>
   );
 };
@@ -379,7 +367,7 @@ export default function Portfolio() {
                 <span className="w-3 h-3 rounded-full bg-slate-600" />
                 <span className="ml-3 text-xs font-medium text-slate-400">Garage Log</span>
               </div>
-              <ScaledFrame src="/garage-demo/index.html" title="Garage Log live demo" width={1180} height={760} poster="/images/garage-demo-poster.jpg" />
+              <ScaledFrame src="/garage-demo/index.html" title="Garage Log live demo" width={1180} height={760} />
             </div>
           </div>
 
