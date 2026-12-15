@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { 
   Globe, 
-  Mail, 
   ExternalLink, 
   X, 
   Cpu, 
@@ -27,11 +26,26 @@ import {
   MessageCircle,
   Users,
   Layers,
-  Lock
+  Lock,
+  Menu
 } from 'lucide-react';
 import CommandCenterShowcase from './CommandCenterShowcase.jsx';
 import Github from './GithubIcon.jsx';
 import Lightbox, { ZoomableShot } from './Lightbox.jsx';
+
+const HERO_STATS = [
+  ['~20%', 'more work through from my SQL and Power BI dashboards'],
+  ['Award', 'Accountability in Action, August 2026'],
+  ['5+', 'workstreams I juggle at once, all landed on time'],
+];
+
+const NAV_LINKS = [
+  ['projects', 'Work'],
+  ['about', 'Journey'],
+  ['hobbies', 'Beyond the Screen'],
+  ['certifications', 'Certifications'],
+  ['contact', 'Contact'],
+];
 
 const Linkedin = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -40,8 +54,10 @@ const Linkedin = ({ className }) => (
 );
 
 // Shows a page at a fixed desktop size (width x height), scaled down to fit the available width.
-const ScaledFrame = ({ src, title, width, height }) => {
+// Until it's clicked it shows a screenshot, so the whole app doesn't load with the page.
+const ScaledFrame = ({ src, title, width, height, poster }) => {
   const [scale, setScale] = useState(1);
+  const [started, setStarted] = useState(false);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -54,21 +70,53 @@ const ScaledFrame = ({ src, title, width, height }) => {
 
   return (
     <div ref={ref} className="relative w-full overflow-hidden bg-[#0e0e0c]" style={{ height: height * scale }}>
-      <iframe
-        src={src}
-        title={title}
-        loading="lazy"
-        className="absolute top-0 left-0 border-0 origin-top-left"
-        style={{ width, height, transform: `scale(${scale})` }}
-      />
+      {started ? (
+        <iframe
+          src={src}
+          title={title}
+          className="absolute top-0 left-0 border-0 origin-top-left"
+          style={{ width, height, transform: `scale(${scale})` }}
+        />
+      ) : (
+        <button onClick={() => setStarted(true)} className="absolute inset-0 w-full h-full group/demo" aria-label={`Start the ${title}`}>
+          <img src={poster} alt="" loading="lazy" className="w-full h-full object-cover object-top opacity-60 group-hover/demo:opacity-75 transition-opacity" />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="flex items-center gap-2 bg-amber-400 text-slate-900 font-semibold px-6 py-3 rounded-lg shadow-xl group-hover/demo:bg-amber-300 transition-colors">
+              <Car className="w-5 h-5" /> Try the live demo
+            </span>
+          </span>
+        </button>
+      )}
     </div>
   );
+};
+
+// Autoplaying video that only starts downloading once it scrolls near the screen.
+const LazyVideo = ({ src, poster, className }) => {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '300px' });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return <video ref={ref} className={className} src={near ? src : undefined} poster={poster} autoPlay muted loop playsInline preload="none" />;
 };
 
 export default function Portfolio() {
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // The sections don't exist until React renders, so links like /#projects need a scroll of their own.
   useEffect(() => {
@@ -77,6 +125,7 @@ export default function Portfolio() {
   }, []);
 
   const scrollToSection = (id) => {
+    setMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
@@ -96,24 +145,62 @@ export default function Portfolio() {
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <span className="font-bold text-xl tracking-tight text-indigo-900">JB.</span>
           <div className="hidden md:flex space-x-8 text-sm font-medium text-slate-600">
-            <button onClick={() => scrollToSection('about')} className="hover:text-indigo-600 transition-colors">About & Journey</button>
-            <button onClick={() => scrollToSection('hobbies')} className="hover:text-indigo-600 transition-colors">Beyond the Screen</button>
-            <button onClick={() => scrollToSection('projects')} className="hover:text-indigo-600 transition-colors">Featured Work</button>
-            <button onClick={() => scrollToSection('contact')} className="hover:text-indigo-600 transition-colors">Contact</button>
+            {NAV_LINKS.map(([id, label]) => (
+              <button key={id} onClick={() => scrollToSection(id)} className="hover:text-indigo-600 transition-colors">{label}</button>
+            ))}
           </div>
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            className="md:hidden -mr-2 w-11 h-11 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 transition-colors"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          >
+            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
+        {/* Phones get the same links in a drop-down sheet */}
+        {menuOpen && (
+          <div id="mobile-menu" className="md:hidden border-t border-slate-200 bg-white px-6 pb-6">
+            {NAV_LINKS.map(([id, label]) => (
+              <button key={id} onClick={() => scrollToSection(id)} className="block w-full text-left py-3 border-b border-slate-100 font-medium text-slate-800">{label}</button>
+            ))}
+            <a
+              href="/jordan-bastian-resume.pdf"
+              download="Jordan_Bastian_Resume.pdf"
+              className="mt-4 flex items-center justify-center bg-indigo-600 text-white px-6 py-3 rounded-lg font-medium"
+            >
+              <Download className="mr-2 w-5 h-5" /> Download Resume
+            </a>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12">
+      <section className="pt-28 md:pt-32 pb-20 px-6">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12">
           <div className="flex-1 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-sm font-medium text-slate-700 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              Associate, Program Operations @ Element Fleet Management
+            </div>
             <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 leading-tight">
               Hi, I'm <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">Jordan</span>.
             </h1>
             <p className="text-xl md:text-2xl text-slate-600 font-light max-w-2xl leading-relaxed">
               I studied computer science and psychology. What I like most is listening to the people who use a product, figuring out what they actually need, and building the thing that gets them there.
             </p>
+            <p className="text-base md:text-lg text-slate-600 max-w-2xl leading-relaxed">
+              Right now I'm one of the main points of contact for Amazon's team on the Amazon Armada program, and I build apps on the side.
+            </p>
+            <dl className="grid grid-cols-3 gap-4 max-w-xl border-t border-slate-200 pt-5">
+              {HERO_STATS.map(([value, label]) => (
+                <div key={value}>
+                  <dt className="text-2xl md:text-3xl font-bold text-indigo-600">{value}</dt>
+                  <dd className="text-xs md:text-sm text-slate-500 leading-snug mt-1">{label}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="flex flex-wrap gap-4 pt-4">
               <a 
                 href="/jordan-bastian-resume.pdf" 
@@ -128,19 +215,22 @@ export default function Portfolio() {
               >
                 View Projects <ChevronRight className="ml-2 w-4 h-4" />
               </button>
-              <a href="https://github.com/weeef" target="_blank" rel="noreferrer" className="bg-white border border-slate-200 text-slate-700 px-6 py-3 rounded-lg font-medium hover:bg-slate-50 transition-all flex items-center shadow-sm">
-                <Github className="mr-2 w-5 h-5" /> GitHub
+              <a href="https://github.com/weeef" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" className="bg-white border border-slate-200 text-slate-700 px-3.5 py-3 rounded-lg hover:bg-slate-50 transition-all flex items-center shadow-sm">
+                <Github className="w-5 h-5" />
+              </a>
+              <a href="https://www.linkedin.com/in/bastian-jordan" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn" className="bg-white border border-slate-200 text-slate-700 px-3.5 py-3 rounded-lg hover:bg-slate-50 transition-all flex items-center shadow-sm">
+                <Linkedin className="w-5 h-5" />
               </a>
             </div>
           </div>
           
           {/* Headshot & Abstract Graphic */}
-          <div className="flex-1 w-full max-w-md relative hidden md:block">
+          <div className="flex-1 w-full max-w-[160px] md:max-w-md relative order-first md:order-none">
             <div className="flex flex-col items-center">
-              <div className="aspect-square w-full rounded-full bg-gradient-to-tr from-indigo-100 to-violet-50 flex items-center justify-center p-8 relative overflow-hidden border border-indigo-50 shadow-2xl shadow-indigo-900/10 group mb-6">
+              <div className="aspect-square w-full rounded-full bg-gradient-to-tr from-indigo-100 to-violet-50 flex items-center justify-center p-4 md:p-8 relative overflow-hidden border border-indigo-50 shadow-2xl shadow-indigo-900/10 group md:mb-6">
                  {/* Decorative floating icons */}
-                 <BrainCircuit className="absolute top-10 left-10 w-12 h-12 text-indigo-200 group-hover:scale-110 transition-transform" />
-                 <Cpu className="absolute bottom-10 right-10 w-12 h-12 text-violet-200 group-hover:scale-110 transition-transform" />
+                 <BrainCircuit className="hidden md:block absolute top-10 left-10 w-12 h-12 text-indigo-200 group-hover:scale-110 transition-transform" />
+                 <Cpu className="hidden md:block absolute bottom-10 right-10 w-12 h-12 text-violet-200 group-hover:scale-110 transition-transform" />
                  
                  {/* Headshot / Degree Badges */}
                  <div className="relative z-10 w-full h-full rounded-full border-4 border-white shadow-lg overflow-hidden bg-white flex flex-col items-center justify-center">
@@ -150,7 +240,7 @@ export default function Portfolio() {
               </div>
               
               {/* Location Info */}
-              <div className="space-y-2 text-center">
+              <div className="hidden md:block space-y-2 text-center">
                 <div className="flex items-center justify-center space-x-2 text-slate-600">
                   <MapPin className="w-4 h-4 text-indigo-500" />
                   <span className="font-medium">Seattle, WA</span>
@@ -161,6 +251,227 @@ export default function Portfolio() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Projects Section */}
+      <section id="projects" className="py-24 bg-slate-50 px-6 border-t border-slate-200">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-16 md:flex md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="text-3xl font-bold text-slate-900 mb-4">Featured Work & Research</h2>
+              <p className="text-slate-600">Things I've built and researched, from apps and games to machine learning and data analysis.</p>
+            </div>
+          </div>
+
+          {/* Habit and AI Command Center, side by side (case study at /ai-command-center/) */}
+          <div className="grid lg:grid-cols-2 gap-8 mb-12">
+            <HabitShowcase />
+            <CommandCenterShowcase />
+          </div>
+
+          {/* OptiPep Featured Project */}
+          <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group mb-12 overflow-hidden">
+            <div className="flex flex-col lg:flex-row gap-12 items-center">
+              <div className="flex-1 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold uppercase tracking-wider">
+                  <Activity className="w-4 h-4" /> Current Project
+                </div>
+                <h3 className="text-3xl md:text-4xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">OptiPep</h3>
+                <p className="text-lg text-slate-600 leading-relaxed">
+                  A mobile app for keeping track of your health in one place: medications, injections, peptides, and supplements.
+                </p>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-1 bg-emerald-50 p-1 rounded-md">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    </div>
+                    <p className="text-slate-600 text-base">Connects to <span className="font-semibold text-slate-900">Google Health</span> and <span className="font-semibold text-slate-900">Apple Health</span> so your vitals show up next to everything else.</p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="mt-1 bg-violet-50 p-1 rounded-md">
+                      <BrainCircuit className="w-4 h-4 text-violet-600" />
+                    </div>
+                    <p className="text-slate-600 text-base">An <span className="font-semibold text-slate-900">AI assistant</span> that looks at your medication and supplement stack and gives suggestions based on your own data.</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-4">
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">TypeScript</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Expo / React Native</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Expo Router</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">NativeWind (Tailwind)</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Zustand</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">HealthKit / Fit</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">LLM / AI</span>
+                </div>
+              </div>
+              <div className="flex-1 w-full max-w-sm mx-auto lg:max-w-none flex justify-center">
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-8 border-slate-900 bg-slate-900 aspect-[9/19.5] max-h-[600px]">
+                  <LazyVideo src="/images/optipep-demo.mp4" poster="/images/optipep-poster.jpg" className="w-full h-full object-contain" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Garage Log Featured Project (live demo) */}
+          <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group mb-12 overflow-hidden">
+            <div className="grid lg:grid-cols-2 gap-10 mb-10">
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider">
+                  <Car className="w-4 h-4" /> Live Demo
+                </div>
+                <h3 className="text-3xl md:text-4xl font-bold text-slate-900 group-hover:text-amber-600 transition-colors">Garage Log</h3>
+                <p className="text-lg text-slate-600 leading-relaxed">
+                  A Windows app for keeping up with maintenance on any vehicle, with a companion mobile app for iPhone and Android. Track services, fuel and costs, and see at a glance what's due by mileage or by date. The window below is the real desktop app running in your browser with sample data. Click around.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">JavaScript</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Electron</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">three.js</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">pdf.js</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">PWA</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">NHTSA API</span>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <a href="/garage-demo/index.html" target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-amber-700 bg-amber-50 px-4 py-2 rounded-lg hover:bg-amber-100 transition-colors">
+                    <ExternalLink className="w-4 h-4 mr-2" /> Open full screen
+                  </a>
+                  <a href="https://weeef.github.io/garage/" target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-slate-700 bg-slate-100 px-4 py-2 rounded-lg hover:bg-slate-200 transition-colors">
+                    <Smartphone className="w-4 h-4 mr-2" /> Mobile app
+                  </a>
+                  <a href="https://github.com/weeef/garage" target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-slate-700 bg-slate-100 px-4 py-2 rounded-lg hover:bg-slate-200 transition-colors">
+                    <Github className="w-4 h-4 mr-2" /> Source
+                  </a>
+                </div>
+              </div>
+              <div className="space-y-5 lg:pt-14">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 bg-sky-50 p-1 rounded-md">
+                    <Smartphone className="w-4 h-4 text-sky-600" />
+                  </div>
+                  <p className="text-slate-600 text-base"><span className="font-semibold text-slate-900">A mobile app to go with it.</span> Log an oil change or a fill-up from your phone in the parking lot, and it shows up on your PC. The mobile app has the same features, installs from the browser on iPhone or Android with no app store, and works offline.</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 bg-amber-50 p-1 rounded-md">
+                    <Box className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <p className="text-slate-600 text-base">A <span className="font-semibold text-slate-900">3D model of your car</span>: either a real model of your exact car from Sketchfab, or one generated to its real dimensions from the VIN, painted your color and carrying your state's license plate. Drag it to spin.</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 bg-indigo-50 p-1 rounded-md">
+                    <FileText className="w-4 h-4 text-indigo-600" />
+                  </div>
+                  <p className="text-slate-600 text-base"><span className="font-semibold text-slate-900">Imports shop invoices</span> from PDFs, emails and CARFAX history, and maps each line item onto your maintenance schedule.</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 bg-emerald-50 p-1 rounded-md">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <p className="text-slate-600 text-base"><span className="font-semibold text-slate-900">Local-first:</span> your data stays on your own devices. The desktop and mobile apps sync through a private GitHub gist, and edits made on both while apart are merged, not lost.</p>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900">
+              <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-800">
+                <span className="w-3 h-3 rounded-full bg-slate-600" />
+                <span className="w-3 h-3 rounded-full bg-slate-600" />
+                <span className="w-3 h-3 rounded-full bg-slate-600" />
+                <span className="ml-3 text-xs font-medium text-slate-400">Garage Log</span>
+              </div>
+              <ScaledFrame src="/garage-demo/index.html" title="Garage Log live demo" width={1180} height={760} poster="/images/garage-demo-poster.jpg" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group flex flex-col">
+              <div className="flex justify-between items-start mb-6">
+                <div className="bg-indigo-50 p-3 rounded-xl text-indigo-600">
+                  <BrainCircuit className="w-6 h-6" />
+                </div>
+                <a href="https://github.com/weeef/AlphaPoker" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-indigo-600 transition-colors">
+                  <ExternalLink className="w-5 h-5" />
+                </a>
+              </div>
+              <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors">AlphaPoker</h3>
+              <p className="text-slate-600 mb-6 flex-1">
+                A machine learning model that identifies poker hands, built in Python on Google Colab with a research partner. I set the evaluation goals and ran testing across decision trees and neural networks, and our best model hit 99.8% accuracy.
+              </p>
+              <div className="flex gap-3 mt-auto">
+                <button 
+                  onClick={() => setSelectedDoc('ML_DOC')}
+                  className="flex items-center text-sm font-medium text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg hover:bg-indigo-100 transition-colors"
+                >
+                  <FileText className="w-4 h-4 mr-2" /> Read ML Docs
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group flex flex-col">
+              <div className="flex justify-between items-start mb-6">
+                 <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600">
+                  <Gamepad2 className="w-6 h-6" />
+                </div>
+                <a href="https://github.com/weeef/proj-melda" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-emerald-600 transition-colors">
+                  <ExternalLink className="w-5 h-5" />
+                </a>
+              </div>
+              <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-emerald-600 transition-colors">Project Melda</h3>
+              <p className="text-slate-600 mb-6 flex-1">
+                A C++ game with custom art, documentation, and game logic, plus a Python script that deploys and runs it on the university servers. I've been making games since high school and still love it.
+              </p>
+              
+              <div className="mt-auto bg-slate-50 rounded-xl p-4 flex items-center gap-4 border border-slate-100">
+                <div className="w-16 h-16 bg-white rounded-lg border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-sm">
+                  <img src="/images/melda.jpg" alt="Melda Main Character" loading="lazy" className="max-w-full max-h-full object-contain cursor-pointer hover:scale-110 transition-transform" onClick={() => setSelectedImage('/images/melda.jpg')} />
+                </div>
+                <div className="text-sm text-slate-500">
+                  <span className="font-semibold text-slate-700 block">Featured Asset</span>
+                  Main Character Sprite
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-0 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow overflow-hidden group flex flex-col">
+              <div className="h-48 overflow-hidden bg-slate-100 relative cursor-pointer" onClick={() => setSelectedImage('/images/tail.jpg')}>
+                <img src="/images/tail.jpg" alt="Variation in Tail to Body Ratio Poster" loading="lazy" className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                   <h3 className="text-xl font-bold text-white">Canidae Tail Variation</h3>
+                </div>
+              </div>
+              <div className="p-6 flex-1 flex flex-col">
+                <p className="text-slate-600 text-sm mb-4">
+                  We cleaned and analyzed data on tail length across 31 species in the dog family (Canidae), grouped them by length, and looked at the evolutionary traits behind it.
+                  <br/><br/>
+                  <em>Fun Fact:</em> The longest dog tail is 30.2 inches (Irish Wolfhound).
+                </p>
+                <div className="mt-auto flex gap-2">
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">Data Cleaning</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">Research</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">R Studio</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-0 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow overflow-hidden group flex flex-col">
+              <div className="h-48 overflow-hidden bg-slate-100 relative cursor-pointer" onClick={() => setSelectedImage('/images/trust.jpg')}>
+                <img src="/images/trust.jpg" alt="Trust in Autonomous Vehicles Poster" loading="lazy" className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                   <h3 className="text-xl font-bold text-white">Trust in Autonomous Vehicles</h3>
+                </div>
+              </div>
+              <div className="p-6 flex-1 flex flex-col">
+                <p className="text-slate-600 text-sm mb-4">
+                  (Fall 2023) A research project on why people do or don't trust self-driving cars. I read a lot of research on ethical frameworks for building this kind of software, and looked at the ethical, technical, and social factors that decide whether drivers and pedestrians accept them.
+                </p>
+                <div className="mt-auto flex gap-2">
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">Ethics in Tech</span>
+                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">System Analysis</span>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
@@ -399,237 +710,6 @@ export default function Portfolio() {
         </div>
       </section>
 
-      {/* Projects Section */}
-      <section id="projects" className="py-24 bg-slate-50 px-6 border-t border-slate-200">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-16 md:flex md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="text-3xl font-bold text-slate-900 mb-4">Featured Work & Research</h2>
-              <p className="text-slate-600">Things I've built and researched, from apps and games to machine learning and data analysis.</p>
-            </div>
-          </div>
-
-          {/* Habit and AI Command Center, side by side (case study at /ai-command-center/) */}
-          <div className="grid lg:grid-cols-2 gap-8 mb-12">
-            <HabitShowcase />
-            <CommandCenterShowcase />
-          </div>
-
-          {/* OptiPep Featured Project */}
-          <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group mb-12 overflow-hidden">
-            <div className="flex flex-col lg:flex-row gap-12 items-center">
-              <div className="flex-1 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold uppercase tracking-wider">
-                  <Activity className="w-4 h-4" /> Current Project
-                </div>
-                <h3 className="text-3xl md:text-4xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">OptiPep</h3>
-                <p className="text-lg text-slate-600 leading-relaxed">
-                  A mobile app for keeping track of your health in one place: medications, injections, peptides, and supplements.
-                </p>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-1 bg-emerald-50 p-1 rounded-md">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    </div>
-                    <p className="text-slate-600 text-base">Connects to <span className="font-semibold text-slate-900">Google Health</span> and <span className="font-semibold text-slate-900">Apple Health</span> so your vitals show up next to everything else.</p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="mt-1 bg-violet-50 p-1 rounded-md">
-                      <BrainCircuit className="w-4 h-4 text-violet-600" />
-                    </div>
-                    <p className="text-slate-600 text-base">An <span className="font-semibold text-slate-900">AI assistant</span> that looks at your medication and supplement stack and gives suggestions based on your own data.</p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 pt-4">
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">TypeScript</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Expo / React Native</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Expo Router</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">NativeWind (Tailwind)</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Zustand</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">HealthKit / Fit</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">LLM / AI</span>
-                </div>
-              </div>
-              <div className="flex-1 w-full max-w-sm mx-auto lg:max-w-none flex justify-center">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-8 border-slate-900 bg-slate-900 aspect-[9/19.5] max-h-[600px]">
-                  <video 
-                    className="w-full h-full object-contain"
-                    autoPlay 
-                    muted 
-                    loop 
-                    playsInline
-                  >
-                    <source src="/images/video for site.mov" type="video/quicktime" />
-                    <source src="/images/video for site.mov" type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Garage Log Featured Project (live demo) */}
-          <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group mb-12 overflow-hidden">
-            <div className="grid lg:grid-cols-2 gap-10 mb-10">
-              <div className="space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider">
-                  <Car className="w-4 h-4" /> Live Demo
-                </div>
-                <h3 className="text-3xl md:text-4xl font-bold text-slate-900 group-hover:text-amber-600 transition-colors">Garage Log</h3>
-                <p className="text-lg text-slate-600 leading-relaxed">
-                  A Windows app for keeping up with maintenance on any vehicle, with a companion mobile app for iPhone and Android. Track services, fuel and costs, and see at a glance what's due by mileage or by date. The window below is the real desktop app running in your browser with sample data. Click around.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">JavaScript</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Electron</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">three.js</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">pdf.js</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">PWA</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">NHTSA API</span>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <a href="/garage-demo/index.html" target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-amber-700 bg-amber-50 px-4 py-2 rounded-lg hover:bg-amber-100 transition-colors">
-                    <ExternalLink className="w-4 h-4 mr-2" /> Open full screen
-                  </a>
-                  <a href="https://weeef.github.io/garage/" target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-slate-700 bg-slate-100 px-4 py-2 rounded-lg hover:bg-slate-200 transition-colors">
-                    <Smartphone className="w-4 h-4 mr-2" /> Mobile app
-                  </a>
-                  <a href="https://github.com/weeef/garage" target="_blank" rel="noreferrer" className="flex items-center text-sm font-medium text-slate-700 bg-slate-100 px-4 py-2 rounded-lg hover:bg-slate-200 transition-colors">
-                    <Github className="w-4 h-4 mr-2" /> Source
-                  </a>
-                </div>
-              </div>
-              <div className="space-y-5 lg:pt-14">
-                <div className="flex items-start gap-3">
-                  <div className="mt-1 bg-sky-50 p-1 rounded-md">
-                    <Smartphone className="w-4 h-4 text-sky-600" />
-                  </div>
-                  <p className="text-slate-600 text-base"><span className="font-semibold text-slate-900">A mobile app to go with it.</span> Log an oil change or a fill-up from your phone in the parking lot, and it shows up on your PC. The mobile app has the same features, installs from the browser on iPhone or Android with no app store, and works offline.</p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="mt-1 bg-amber-50 p-1 rounded-md">
-                    <Box className="w-4 h-4 text-amber-600" />
-                  </div>
-                  <p className="text-slate-600 text-base">A <span className="font-semibold text-slate-900">3D model of your car</span>: either a real model of your exact car from Sketchfab, or one generated to its real dimensions from the VIN, painted your color and carrying your state's license plate. Drag it to spin.</p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="mt-1 bg-indigo-50 p-1 rounded-md">
-                    <FileText className="w-4 h-4 text-indigo-600" />
-                  </div>
-                  <p className="text-slate-600 text-base"><span className="font-semibold text-slate-900">Imports shop invoices</span> from PDFs, emails and CARFAX history, and maps each line item onto your maintenance schedule.</p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="mt-1 bg-emerald-50 p-1 rounded-md">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  </div>
-                  <p className="text-slate-600 text-base"><span className="font-semibold text-slate-900">Local-first:</span> your data stays on your own devices. The desktop and mobile apps sync through a private GitHub gist, and edits made on both while apart are merged, not lost.</p>
-                </div>
-              </div>
-            </div>
-            <div className="rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900">
-              <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-800">
-                <span className="w-3 h-3 rounded-full bg-slate-600" />
-                <span className="w-3 h-3 rounded-full bg-slate-600" />
-                <span className="w-3 h-3 rounded-full bg-slate-600" />
-                <span className="ml-3 text-xs font-medium text-slate-400">Garage Log</span>
-              </div>
-              <ScaledFrame src="/garage-demo/index.html" title="Garage Log live demo" width={1180} height={760} />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group flex flex-col">
-              <div className="flex justify-between items-start mb-6">
-                <div className="bg-indigo-50 p-3 rounded-xl text-indigo-600">
-                  <BrainCircuit className="w-6 h-6" />
-                </div>
-                <a href="https://github.com/weeef/AlphaPoker" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-indigo-600 transition-colors">
-                  <ExternalLink className="w-5 h-5" />
-                </a>
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors">AlphaPoker</h3>
-              <p className="text-slate-600 mb-6 flex-1">
-                A machine learning model that identifies poker hands, built in Python on Google Colab with a research partner. I set the evaluation goals and ran testing across decision trees and neural networks, and our best model hit 99.8% accuracy.
-              </p>
-              <div className="flex gap-3 mt-auto">
-                <button 
-                  onClick={() => setSelectedDoc('ML_DOC')}
-                  className="flex items-center text-sm font-medium text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg hover:bg-indigo-100 transition-colors"
-                >
-                  <FileText className="w-4 h-4 mr-2" /> Read ML Docs
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group flex flex-col">
-              <div className="flex justify-between items-start mb-6">
-                 <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600">
-                  <Gamepad2 className="w-6 h-6" />
-                </div>
-                <a href="https://github.com/weeef/proj-melda" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-emerald-600 transition-colors">
-                  <ExternalLink className="w-5 h-5" />
-                </a>
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-emerald-600 transition-colors">Project Melda</h3>
-              <p className="text-slate-600 mb-6 flex-1">
-                A C++ game with custom art, documentation, and game logic, plus a Python script that deploys and runs it on the university servers. I've been making games since high school and still love it.
-              </p>
-              
-              <div className="mt-auto bg-slate-50 rounded-xl p-4 flex items-center gap-4 border border-slate-100">
-                <div className="w-16 h-16 bg-white rounded-lg border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-sm">
-                  <img src="/images/melda.jpg" alt="Melda Main Character" loading="lazy" className="max-w-full max-h-full object-contain cursor-pointer hover:scale-110 transition-transform" onClick={() => setSelectedImage('/images/melda.jpg')} />
-                </div>
-                <div className="text-sm text-slate-500">
-                  <span className="font-semibold text-slate-700 block">Featured Asset</span>
-                  Main Character Sprite
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-0 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow overflow-hidden group flex flex-col">
-              <div className="h-48 overflow-hidden bg-slate-100 relative cursor-pointer" onClick={() => setSelectedImage('/images/tail.jpg')}>
-                <img src="/images/tail.jpg" alt="Variation in Tail to Body Ratio Poster" loading="lazy" className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                   <h3 className="text-xl font-bold text-white">Canidae Tail Variation</h3>
-                </div>
-              </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <p className="text-slate-600 text-sm mb-4">
-                  We cleaned and analyzed data on tail length across 31 species in the dog family (Canidae), grouped them by length, and looked at the evolutionary traits behind it.
-                  <br/><br/>
-                  <em>Fun Fact:</em> The longest dog tail is 30.2 inches (Irish Wolfhound).
-                </p>
-                <div className="mt-auto flex gap-2">
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">Data Cleaning</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">Research</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">R Studio</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-0 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow overflow-hidden group flex flex-col">
-              <div className="h-48 overflow-hidden bg-slate-100 relative cursor-pointer" onClick={() => setSelectedImage('/images/trust.jpg')}>
-                <img src="/images/trust.jpg" alt="Trust in Autonomous Vehicles Poster" loading="lazy" className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                   <h3 className="text-xl font-bold text-white">Trust in Autonomous Vehicles</h3>
-                </div>
-              </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <p className="text-slate-600 text-sm mb-4">
-                  (Fall 2023) A research project on why people do or don't trust self-driving cars. I read a lot of research on ethical frameworks for building this kind of software, and looked at the ethical, technical, and social factors that decide whether drivers and pedestrians accept them.
-                </p>
-                <div className="mt-auto flex gap-2">
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">Ethics in Tech</span>
-                  <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded">System Analysis</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
       {/* Certifications Section */}
       <section id="certifications" className="py-24 bg-white px-6 border-t border-slate-200">
         <div className="max-w-6xl mx-auto">
@@ -783,35 +863,25 @@ export default function Portfolio() {
                 <a href="https://www.linkedin.com/in/bastian-jordan" target="_blank" rel="noreferrer" className="bg-slate-800 p-4 rounded-xl hover:bg-indigo-600 transition-colors border border-slate-700">
                   <Linkedin className="w-6 h-6" />
                 </a>
-                <button 
-                  onClick={copyEmail} 
-                  className="bg-slate-800 p-4 rounded-xl hover:bg-emerald-600 transition-colors border border-slate-700 relative group"
-                  aria-label="Copy email address"
-                >
-                  <Mail className="w-6 h-6" />
-                  {copied && (
-                    <span className="absolute -top-12 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-xs py-1 px-3 rounded-lg shadow-xl animate-bounce whitespace-nowrap">
-                      Copied!
-                    </span>
-                  )}
-                </button>
               </div>
             </div>
           </div>
 
-          {/* Google Maps Embed */}
-          <div className="w-full h-80 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative group">
-            <div className="absolute inset-0 bg-indigo-500/10 pointer-events-none group-hover:bg-transparent transition-colors z-10"></div>
-            <iframe 
-              src="https://www.google.com/maps?q=Seattle,+WA&z=11&output=embed" 
-              width="100%" 
-              height="100%" 
-              style={{ border: 0 }} 
-              allowFullScreen="" 
-              loading="lazy" 
-              referrerPolicy="no-referrer-when-downgrade"
-              className="relative z-0 grayscale contrast-125 opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
-            ></iframe>
+          {/* Email in plain text, so it can be read and selected as well as copied */}
+          <div className="w-full rounded-2xl border border-slate-800 bg-slate-800/40 p-8 text-left space-y-6">
+            <div>
+              <p className="text-slate-500 font-medium text-sm uppercase tracking-wider mb-2">Email</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <a href="mailto:bastianjordan056@gmail.com" className="text-lg md:text-xl font-semibold text-white break-all hover:text-indigo-300 transition-colors">bastianjordan056@gmail.com</a>
+                <button onClick={copyEmail} className="text-sm font-medium bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition-colors">
+                  {copied ? 'Copied!' : 'Copy'}
+                </button>
+              </div>
+            </div>
+            <div>
+              <p className="text-slate-500 font-medium text-sm uppercase tracking-wider mb-2">Based in</p>
+              <p className="flex items-center gap-2 text-slate-200"><MapPin className="w-4 h-4 text-indigo-400" /> Seattle, WA · open to remote and relocation</p>
+            </div>
           </div>
         </div>
         
