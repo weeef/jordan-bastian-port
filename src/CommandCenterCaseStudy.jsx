@@ -68,7 +68,7 @@ export default function CommandCenterCaseStudy() {
 
         <Section title="The problem">
           <p>Open AI models are now good enough to run at home, and running them yourself keeps your conversations private. The experience around them is rough, though. You manage command-line settings that depend on your exact graphics card, each chat starts from nothing, and your coding tools don't know what your chat window knows.</p>
-          <p>I wanted one place that handles the setup, remembers what matters, and works the same whichever model is loaded.</p>
+          <p>This project was my attempt at something similar to <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noreferrer" className="font-medium text-violet-700 underline underline-offset-2 hover:text-violet-900">Hermes Agent</a>, the open-source assistant from Nous Research, built my own way. My version centers on models running on my own PC, a memory I can see and edit, and coding agents that wait for me to merge their work.</p>
         </Section>
 
         <Shot src="/images/command-center/brain.jpg" alt="The memory tab drawn as a brain, with memories as neurons grouped by topic">
