@@ -59,8 +59,34 @@ export default function CommandCenterShowcase() {
   const shot = SHOTS[active];
 
   return (
-    <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group mb-12 overflow-hidden">
-      <div className="grid lg:grid-cols-2 gap-10 mb-10">
+    <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group overflow-hidden min-w-0">
+      <figure className="min-w-0">
+        <div className="rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900">
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-800">
+            <span className="w-3 h-3 rounded-full bg-slate-600" />
+            <span className="w-3 h-3 rounded-full bg-slate-600" />
+            <span className="w-3 h-3 rounded-full bg-slate-600" />
+            <span className="ml-3 text-xs font-medium text-slate-400">AI Command Center · {shot.label}</span>
+          </div>
+          <img src={shot.src} alt={shot.alt} loading="lazy" className="w-full aspect-video object-cover bg-black" />
+        </div>
+        <figcaption className="mt-3 text-sm text-slate-500 min-h-[3.75rem]">{shot.caption}</figcaption>
+        <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="AI Command Center screenshots">
+          {SHOTS.map((s, i) => (
+            <button
+              key={s.src}
+              onClick={() => setActive(i)}
+              aria-pressed={i === active}
+              className={`rounded-lg overflow-hidden border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${i === active ? 'border-violet-500 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'}`}
+            >
+              <img src={s.src} alt="" loading="lazy" className="w-full aspect-video object-cover" />
+              <span className="block text-[10px] whitespace-nowrap font-semibold text-slate-600 bg-slate-50 py-1">{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </figure>
+
+      <div className="space-y-8 mt-8">
         <div className="space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold uppercase tracking-wider">
             <BrainCircuit className="w-4 h-4" /> Case Study
@@ -83,7 +109,7 @@ export default function CommandCenterShowcase() {
             </a>
           </div>
         </div>
-        <div className="space-y-5 lg:pt-14">
+        <div className="space-y-5">
           {POINTS.map((p) => (
             <div key={p.title} className="flex items-start gap-3">
               <div className={`mt-1 ${p.color} p-1 rounded-md`}>{p.icon}</div>
@@ -92,32 +118,6 @@ export default function CommandCenterShowcase() {
           ))}
         </div>
       </div>
-
-      <figure className="min-w-0">
-        <div className="rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900">
-          <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-800">
-            <span className="w-3 h-3 rounded-full bg-slate-600" />
-            <span className="w-3 h-3 rounded-full bg-slate-600" />
-            <span className="w-3 h-3 rounded-full bg-slate-600" />
-            <span className="ml-3 text-xs font-medium text-slate-400">AI Command Center · {shot.label}</span>
-          </div>
-          <img src={shot.src} alt={shot.alt} loading="lazy" className="w-full aspect-video object-cover bg-black" />
-        </div>
-        <figcaption className="mt-3 text-sm text-slate-500 min-h-[2.5rem]">{shot.caption}</figcaption>
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="AI Command Center screenshots">
-          {SHOTS.map((s, i) => (
-            <button
-              key={s.src}
-              onClick={() => setActive(i)}
-              aria-pressed={i === active}
-              className={`w-24 sm:w-28 rounded-lg overflow-hidden border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${i === active ? 'border-violet-500 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'}`}
-            >
-              <img src={s.src} alt="" loading="lazy" className="w-full aspect-video object-cover" />
-              <span className="block text-[11px] font-semibold text-slate-600 bg-slate-50 py-1">{s.label}</span>
-            </button>
-          ))}
-        </div>
-      </figure>
     </div>
   );
 }

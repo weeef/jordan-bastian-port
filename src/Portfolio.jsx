@@ -408,11 +408,11 @@ export default function Portfolio() {
             </div>
           </div>
 
-          {/* Habit Featured Project */}
-          <HabitShowcase />
-
-          {/* AI Command Center Featured Project (case study at /ai-command-center/) */}
-          <CommandCenterShowcase />
+          {/* Habit and AI Command Center, side by side (case study at /ai-command-center/) */}
+          <div className="grid lg:grid-cols-2 gap-8 mb-12">
+            <HabitShowcase />
+            <CommandCenterShowcase />
+          </div>
 
           {/* OptiPep Featured Project */}
           <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group mb-12 overflow-hidden">
@@ -940,8 +940,34 @@ function HabitShowcase() {
   const shot = HABIT_SHOTS[active];
 
   return (
-    <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group mb-12 overflow-hidden">
-      <div className="grid lg:grid-cols-2 gap-10 mb-10">
+    <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-shadow group overflow-hidden min-w-0">
+      <figure className="min-w-0">
+        <div className="rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900">
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-800">
+            <span className="w-3 h-3 rounded-full bg-slate-600" />
+            <span className="w-3 h-3 rounded-full bg-slate-600" />
+            <span className="w-3 h-3 rounded-full bg-slate-600" />
+            <span className="ml-3 text-xs font-medium text-slate-400">Habit · {shot.label}</span>
+          </div>
+          <img src={shot.src} alt={shot.alt} className="w-full aspect-video object-cover bg-slate-100" />
+        </div>
+        <figcaption className="mt-3 text-sm text-slate-500 min-h-[3.75rem]">{shot.caption}</figcaption>
+        <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="Habit screenshots">
+          {HABIT_SHOTS.map((s, i) => (
+            <button
+              key={s.src}
+              onClick={() => setActive(i)}
+              aria-pressed={i === active}
+              className={`rounded-lg overflow-hidden border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 ${i === active ? 'border-pink-500 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'}`}
+            >
+              <img src={s.src} alt="" loading="lazy" className="w-full aspect-video object-cover" />
+              <span className="block text-[10px] whitespace-nowrap font-semibold text-slate-600 bg-slate-50 py-1">{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </figure>
+
+      <div className="space-y-8 mt-8">
         <div className="space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wider">
             <Users className="w-4 h-4" /> Founder · Working prototype
@@ -958,7 +984,7 @@ function HabitShowcase() {
             ))}
           </div>
         </div>
-        <div className="space-y-5 lg:pt-14">
+        <div className="space-y-5">
           <div className="flex items-start gap-3">
             <div className="mt-1 bg-pink-50 p-1 rounded-md">
               <Users className="w-4 h-4 text-pink-600" />
@@ -984,40 +1010,6 @@ function HabitShowcase() {
             <p className="text-slate-600 text-base"><span className="font-semibold text-slate-900">Private by default.</span> No email or phone number. Anonymous names stay the same within a room for a day but can't be linked across rooms, and teen accounts get a personal-info filter.</p>
           </div>
         </div>
-      </div>
-
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_220px] gap-6 items-start">
-        <figure className="min-w-0">
-          <div className="rounded-xl overflow-hidden shadow-2xl border border-slate-800 bg-slate-900">
-            <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-800">
-              <span className="w-3 h-3 rounded-full bg-slate-600" />
-              <span className="w-3 h-3 rounded-full bg-slate-600" />
-              <span className="w-3 h-3 rounded-full bg-slate-600" />
-              <span className="ml-3 text-xs font-medium text-slate-400">Habit · {shot.label}</span>
-            </div>
-            <img src={shot.src} alt={shot.alt} className="w-full aspect-video object-cover bg-slate-100" />
-          </div>
-          <figcaption className="mt-3 text-sm text-slate-500 min-h-[2.5rem]">{shot.caption}</figcaption>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Habit screenshots">
-            {HABIT_SHOTS.map((s, i) => (
-              <button
-                key={s.src}
-                onClick={() => setActive(i)}
-                aria-pressed={i === active}
-                className={`w-24 sm:w-28 rounded-lg overflow-hidden border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 ${i === active ? 'border-pink-500 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'}`}
-              >
-                <img src={s.src} alt="" loading="lazy" className="w-full aspect-video object-cover" />
-                <span className="block text-[11px] font-semibold text-slate-600 bg-slate-50 py-1">{s.label}</span>
-              </button>
-            ))}
-          </div>
-        </figure>
-        <figure className="hidden lg:block">
-          <div className="rounded-[2rem] overflow-hidden border-8 border-slate-900 bg-slate-900 shadow-2xl">
-            <img src="/images/habit/phone.jpg" alt="Habit on a phone: the Plaza with a first-stops checklist and chat as a bottom sheet" loading="lazy" className="w-full" />
-          </div>
-          <figcaption className="mt-3 text-sm text-slate-500 text-center">On phones, chat becomes a bottom sheet.</figcaption>
-        </figure>
       </div>
     </div>
   );
