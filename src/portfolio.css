@@ -1,0 +1,26 @@
+/* Only the main page imports this, so the case study page keeps its own look. */
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #0a0c10;
+  /* Faint engineering-paper grid */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: #e7ebf0;
+}
+
+::selection {
+  background: #5ef2b1;
+  color: #04140d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

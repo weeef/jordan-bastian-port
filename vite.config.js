@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: page('./index.html'),
         commandCenter: page('./ai-command-center/index.html'),
+        habit: page('./habit/index.html'),
       },
     },
   },
