@@ -45,9 +45,15 @@ const Table = ({ head, rows }) => (
 const Strong = ({ children }) => <strong className="text-fg">{children}</strong>;
 
 const FACTS = [
+  ['Anon', 'by default, like an imageboard, with names opt-in'],
+  ['Anyone', 'with an account can start a room for their community'],
   ['< 60 s', 'the goal: from a shared link to your first message'],
-  ['0', 'announcements when you walk in or leave a room'],
-  ['~7 ms', 'to draw a crowd of about 255 people'],
+];
+
+const BLEND = [
+  ['4chan', 'Anonymous by default, talk about anything legal, posting with almost no barrier, board culture and in-jokes', 'No moderation, no accountability, raids and harassment'],
+  ['Discord', 'Live chat, communities with their own people and rules, seeing who is here right now', 'Servers you have to join before you can see inside, and that are hard to discover'],
+  ['Habbo-style rooms', 'Places you walk into, avatars, rooms built and decorated around a community', 'Pay-to-win items and loot boxes'],
 ];
 
 const PAIN = [
@@ -90,9 +96,9 @@ export default function HabitCaseStudy() {
         <p className="font-mono text-xs uppercase tracking-widest text-accent">Case study · Founder</p>
         <h1 className="mt-3 font-display text-4xl md:text-5xl font-bold tracking-tight">Habit: walk in, say hi</h1>
         <p className="mt-5 text-xl text-dim leading-relaxed">
-          A cosy virtual world where every chatroom is a real room. You can see who&apos;s inside before you go in, hang out without having to talk, and join the conversation when you feel like it.
+          Anonymous boards like 4chan and live community chat like Discord, in a cosy virtual world where any community or hobby can build a room of its own.
         </p>
-        <p className="mt-4 text-sm text-dim">October to November 2026 · Go, WebSockets, PostgreSQL, Canvas 2D · Product, design and code by me, built with Claude as a coding partner</p>
+        <p className="mt-4 text-sm text-dim">October to November 2026 · Go, WebSockets, PostgreSQL, Canvas 2D · Product, design and code by me</p>
 
         <dl className="mt-10 grid sm:grid-cols-3 gap-4">
           {FACTS.map(([n, label]) => (
@@ -108,25 +114,48 @@ export default function HabitCaseStudy() {
         </Shot>
 
         <Section title="The whole point">
-          <p>I wrote one sentence at the top of the plan before any code existed, and every decision since has been checked against it:</p>
+          <p>I wanted a place that mixes the best parts of 4chan and Discord. From 4chan: you&apos;re anonymous, you can talk about almost anything, and posting takes no effort. From Discord: real communities with live chat and people you get to know. Then one more piece neither has: <Strong>people can build their own rooms around their community or hobby</Strong>, so every community is a place you walk into, not another server in a sidebar.</p>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {BLEND.map(([from, kept, left]) => (
+              <div key={from} className="bg-panel border border-edge rounded-xl p-5 text-sm">
+                <p className="font-display text-lg font-bold text-fg">{from}</p>
+                <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-accent">Kept</p>
+                <p className="mt-1">{kept}</p>
+                <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-dim/70">Left behind</p>
+                <p className="mt-1">{left}</p>
+              </div>
+            ))}
+          </div>
+          <p>All of that only works if new people actually start talking. So I wrote one sentence at the top of the plan before any code existed, and checked every decision against it:</p>
           <blockquote className="border-l-2 border-accent pl-5 py-1 font-display text-xl text-fg leading-snug">
             Habit wins or loses on one thing: how easy it is to start chatting.
           </blockquote>
-          <p>Lots of people want an online community. Far fewer are willing to join one, because walking into a Discord server full of strangers feels like crashing a party. Habit is a bet that a place can make that first hello easier. Threads, games and everything else come later. The first version exists to prove one thing: <Strong>a first-time visitor can go from a shared link to sending their first message in under 60 seconds, and it feels less intimidating than joining a Discord server.</Strong></p>
-          <p>The test I hold every feature to: <Strong>does it make walking in feel less like a commitment and more like a visit?</Strong></p>
+          <p>The first version had to prove that <Strong>a first-time visitor can go from a shared link to sending their first message in under 60 seconds, and it feels less intimidating than joining a Discord server.</Strong> The test I hold every feature to: <Strong>does it make walking in feel less like a commitment and more like a visit?</Strong></p>
+        </Section>
+
+        <Section title="Any community can build its own place">
+          <p>Communities in Habit are called <Strong>blocks</Strong>: one for each interest, like a subreddit, except it&apos;s a place you walk into. Each block has its own room, its own board where threads stay, its own colour and look, and a short link like <span className="font-mono text-fg">h/gaming</span> that drops you straight inside.</p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li><Strong>Anyone with an account can start one,</Strong> up to three a day. Pick a name, a colour and a starting room: Lounge, Park, Arcade or Gym.</li>
+            <li><Strong>The subway map is the directory.</Strong> Every block is a stop, busiest first, with search and a &ldquo;Start a block&rdquo; button.</li>
+            <li><Strong>Blocks can claim a storefront in town.</Strong> The avenues off the Plaza have shop lots marked &ldquo;For lease&rdquo;. An owner picks one, and it turns into a neon storefront with a door straight into their block.</li>
+            <li><Strong>Empty rooms cost nothing.</Strong> A block&apos;s room loads on the first visit and unloads two minutes after the last person leaves, so thousands of blocks can exist without slowing anything down.</li>
+          </ul>
+          <p>Gaming and Gym are the first two official blocks, each with its own look.</p>
         </Section>
 
         <Section title="Why joining a server feels like a job interview">
-          <p>I broke down what actually happens when you join a new Discord server, and each step adds a little pressure. Each design choice in Habit answers one of them.</p>
+          <p>To get people talking, I broke down what actually happens when you join a new Discord server. Each step adds a little pressure, and each design choice in Habit answers one of them.</p>
           <Table head={['What makes joining hard', 'What Habit does instead']} rows={PAIN} />
           <p>The picture I kept coming back to: <Strong>a chat app is a building full of locked doors. Habit is a street where you can see into every window.</Strong></p>
         </Section>
 
         <Section title="Who it's for">
           <ul className="list-disc pl-5 space-y-2">
-            <li><Strong>People put off by Discord.</Strong> They want community, but joining a server full of strangers feels like crashing a party. This is the core user, and the first version is designed only for them.</li>
+            <li><Strong>Hobby groups and small communities.</Strong> Retro gamers, pixel artists, a streamer&apos;s regulars: groups that want a hangout with its own look, not one more server in a sidebar.</li>
+            <li><Strong>People who like anonymous boards,</Strong> but want a friendlier place with real moderation.</li>
+            <li><Strong>People put off by Discord.</Strong> They want community, but joining a server full of strangers feels like crashing a party. The first version is designed around them.</li>
             <li><Strong>The nostalgic.</Strong> People who miss Habbo, Club Penguin, Neopets and old forums, where being online felt like being somewhere.</li>
-            <li><Strong>Small communities and creators.</Strong> Groups that want a place with its own look, not one more server in a sidebar.</li>
           </ul>
         </Section>
 
@@ -167,9 +196,9 @@ export default function HabitCaseStudy() {
         </Shot>
 
         <Section title="What I left out on purpose">
-          <p>The long-term idea mixes chat, forums and a virtual world, which is really several products in one. Scope creep was one of the top risks in the plan, so the first version is walk-in chat only:</p>
+          <p>Mixing an imageboard, a chat app and a virtual world is really several products in one. Scope creep was one of the top risks in the plan, so the first version focuses on walking in and chatting:</p>
           <ul className="list-disc pl-5 space-y-2">
-            <li>Forum-style features and imageboards moved to a later phase. Each room got a simple board instead.</li>
+            <li>The full imageboard layer (image threads, threads that expire and get archived) moved to a later phase. Each room got a simple board instead.</li>
             <li>No image uploads in the first version. It cuts the safety and legal risk a lot for a small team.</li>
             <li>No voice, economy or mini-games until the core question has an answer.</li>
             <li>A list view and quick travel stay available, in case walking ever feels slow. If something adds a step before saying hi, it gets cut.</li>
@@ -179,7 +208,8 @@ export default function HabitCaseStudy() {
         <Section title="Privacy and safety">
           <ul className="list-disc pl-5 space-y-2">
             <li><Strong>No email or phone.</Strong> A username and password only, with a recovery code in place of email resets.</li>
-            <li><Strong>Anonymous by default.</Strong> Your anonymous tag stays the same within a room for a day, but can&apos;t be linked across rooms.</li>
+            <li><Strong>Anonymous by default, like an imageboard.</Strong> You show up as &ldquo;Anonymous&rdquo; with a short tag that stays the same within a room for a day, so conversations are easy to follow, but can&apos;t be linked across rooms. Showing your username is opt-in.</li>
+            <li><Strong>Anonymous, but not lawless.</Strong> Moderators see the same anonymous tag as everyone else. Their ban button finds the account on the server, so rules can be enforced without anyone learning who you are.</li>
             <li><Strong>Safe for 13+ by default.</Strong> Teen accounts get a filter that catches personal information like phone numbers and addresses.</li>
             <li><Strong>Moderate behaviour, not opinions.</Strong> Moderators can clear chat, mute, kick and ban, and every action is logged.</li>
           </ul>
@@ -206,8 +236,9 @@ export default function HabitCaseStudy() {
         </Section>
 
         <Section title="Where it stands and what's next">
-          <p>The prototype works end to end: the Plaza, two community rooms, guest browsing, peeking through doors, sign-up in place, welcomes, the daily rhythm, boards and moderator tools. What isn&apos;t done yet:</p>
+          <p>The prototype works end to end: the Plaza, blocks anyone can start, storefronts on the avenues, guest browsing, peeking through doors, sign-up in place, welcomes, the daily rhythm, boards and site moderator tools. What isn&apos;t done yet:</p>
           <ul className="list-disc pl-5 space-y-2">
+            <li>Block owners can&apos;t appoint their own mods yet, and decorate mode (moving furniture, changing floors and banners in place) is the next big piece of room building.</li>
             <li>The funnel above isn&apos;t measured yet. The next step is a small closed alpha with two or three real communities, timing how long it takes people to say their first hello.</li>
             <li>The Plaza is meant to hold 500 people, which needs each player to only receive updates about people near them.</li>
             <li>Recovery codes are shown, but using one to get back into an account isn&apos;t built yet.</li>

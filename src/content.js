@@ -16,7 +16,7 @@ export const HABIT = {
   name: 'Habit',
   tagline: 'Walk in. Say hi.',
   badge: 'Founder · Working prototype',
-  desc: "A cosy virtual world where every chatroom is a real room. You can see who's inside before you go in, hang out without talking, and join the conversation when you're ready. I started it because joining a Discord server full of strangers feels like crashing a party, and I wanted to find out if a place could make that first hello easier.",
+  desc: "Anonymous boards like 4chan and live community chat like Discord, in a cosy virtual world where any community or hobby can build a room of its own. You can see who's inside before you go in, hang out without talking, and join the conversation when you're ready.",
   tags: ['Go', 'WebSockets', 'PostgreSQL', 'Canvas 2D', 'JavaScript', 'Argon2id'],
   shots: [
     { src: '/images/habit/plaza.jpg', label: 'The Plaza', alt: 'Habit: avatars chatting by the fountain in the Plaza, with chat on the right', caption: 'The Plaza, a little New York where everyone arrives. The storefronts along the skyline are doors into communities.' },
