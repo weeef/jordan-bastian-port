@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Grow the whole site a little on big screens: 16px up to 1440px wide, about 18px at 1920 and 21px at 2560. */
+@layer base {
+  html {
+    font-size: clamp(16px, calc(9.6px + 0.446vw), 22px);
+  }
+}
