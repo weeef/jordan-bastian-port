@@ -11,9 +11,7 @@ import {
   Gamepad2,
   Mail,
   MapPin,
-  Menu,
   Smartphone,
-  X,
 } from 'lucide-react';
 import Github from './GithubIcon.jsx';
 import Lightbox, { ZoomableShot } from './Lightbox.jsx';
@@ -32,6 +30,7 @@ const NAV = [
   ['certifications', 'Certifications'],
   ['contact', 'Contact'],
 ];
+const SHORT = { certifications: 'Certs' }; // keeps the phone section bar on one line
 
 const Linkedin = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -202,7 +201,6 @@ function Showcase({ project }) {
 
 export default function Portfolio() {
   const [active, setActive] = useState('work');
-  const [menuOpen, setMenuOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [docsOpen, setDocsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -243,7 +241,6 @@ export default function Portfolio() {
 
   const go = (id) => (e) => {
     e.preventDefault();
-    setMenuOpen(false);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     history.replaceState(null, '', `#${id}`);
   };
@@ -258,40 +255,36 @@ export default function Portfolio() {
     <div className="relative min-h-screen font-sans text-fg">
       <div ref={spotlight} className="pointer-events-none fixed inset-0 z-0 hidden lg:block" aria-hidden="true" />
 
-      {/* Phones and tablets: a slim bar with a menu, since the sidebar isn't pinned there */}
-      <div className="lg:hidden fixed top-0 inset-x-0 z-40 bg-canvas/85 backdrop-blur-md border-b border-edge">
+      {/* Phones and tablets: name and resume on top, every section one tap away below */}
+      <div className="lg:hidden fixed top-0 inset-x-0 z-40 bg-canvas/90 backdrop-blur-md border-b border-edge">
         <div className="flex items-center justify-between h-14 px-6">
           <a href="#top" onClick={go('top')} className="flex items-center gap-2.5 font-display font-semibold">
             <img src="/images/headshot.jpg" alt="" className="w-7 h-7 rounded-full object-cover" />
             Jordan Bastian
           </a>
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            className="-mr-2 w-11 h-11 flex items-center justify-center rounded-lg text-fg hover:bg-raise transition-colors"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          <a href={RESUME} download="Jordan_Bastian_Resume.pdf" className="-mr-1 flex items-center gap-1.5 bg-accent text-accent-ink text-sm font-semibold px-3.5 py-2 rounded-lg">
+            <Download className="w-4 h-4" /> Resume
+          </a>
         </div>
-        {menuOpen && (
-          <nav id="mobile-menu" className="border-t border-edge px-6 pb-6">
-            {NAV.map(([id, label], i) => (
-              <a key={id} href={`#${id}`} onClick={go(id)} className="flex items-center gap-4 py-3 border-b border-edge font-medium">
-                <span className="font-mono text-xs text-accent">0{i + 1}</span>{label}
-              </a>
-            ))}
-            <a href={RESUME} download="Jordan_Bastian_Resume.pdf" className="mt-5 flex items-center justify-center gap-2 bg-accent text-accent-ink font-semibold px-6 py-3 rounded-lg">
-              <Download className="w-5 h-5" /> Download Resume
+        <nav aria-label="Sections" className="flex justify-between gap-4 h-11 px-6 overflow-x-auto [scrollbar-width:none]">
+          {NAV.map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={go(id)}
+              aria-current={active === id ? 'true' : undefined}
+              className={`relative flex items-center whitespace-nowrap text-[13px] font-medium transition-colors ${active === id ? 'text-accent' : 'text-dim hover:text-fg'}`}
+            >
+              {SHORT[id] || label}
+              <span className={`absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent transition-opacity ${active === id ? 'opacity-100' : 'opacity-0'}`} />
             </a>
-          </nav>
-        )}
+          ))}
+        </nav>
       </div>
 
       <div id="top" className="relative z-10 mx-auto max-w-7xl px-6 md:px-12 lg:px-16 lg:flex lg:gap-16">
         {/* Profile: pinned on the left on desktop */}
-        <header className="pt-24 pb-16 lg:sticky lg:top-0 lg:h-screen lg:w-[42%] lg:py-16 lg:flex lg:flex-col lg:justify-between lg:overflow-y-auto">
+        <header className="pt-32 pb-16 lg:sticky lg:top-0 lg:h-screen lg:w-[42%] lg:py-16 lg:flex lg:flex-col lg:justify-between lg:overflow-y-auto">
           <div>
             <div className="flex items-center gap-4 mb-6">
               <img src="/images/headshot.jpg" alt="Jordan Bastian" className="w-16 h-16 rounded-full object-cover ring-2 ring-accent/50 ring-offset-4 ring-offset-canvas" />
@@ -350,7 +343,7 @@ export default function Portfolio() {
 
         <main className="lg:w-[58%] lg:py-16 pb-16">
           {/* Work */}
-          <section id="work" className="scroll-mt-20 lg:scroll-mt-16 mb-28">
+          <section id="work" className="scroll-mt-28 lg:scroll-mt-16 mb-28">
             <SectionHeading index="01">Work</SectionHeading>
             <div className="space-y-8">
               <Showcase project={HABIT} />
@@ -430,7 +423,7 @@ export default function Portfolio() {
           </section>
 
           {/* Experience */}
-          <section id="experience" className="scroll-mt-20 lg:scroll-mt-16 mb-28">
+          <section id="experience" className="scroll-mt-28 lg:scroll-mt-16 mb-28">
             <SectionHeading index="02">Experience</SectionHeading>
             <ol className="space-y-4">
               {EXPERIENCE.map((job) => (
@@ -458,7 +451,7 @@ export default function Portfolio() {
           </section>
 
           {/* About */}
-          <section id="about" className="scroll-mt-20 lg:scroll-mt-16 mb-28">
+          <section id="about" className="scroll-mt-28 lg:scroll-mt-16 mb-28">
             <SectionHeading index="03">About</SectionHeading>
             <div className="space-y-4 text-dim leading-relaxed">
               <p>
@@ -528,7 +521,7 @@ export default function Portfolio() {
           </section>
 
           {/* Certifications */}
-          <section id="certifications" className="scroll-mt-20 lg:scroll-mt-16 mb-28">
+          <section id="certifications" className="scroll-mt-28 lg:scroll-mt-16 mb-28">
             <SectionHeading index="04">Certifications</SectionHeading>
             <ul className="space-y-4">
               {CERTS.map((c) => (
@@ -557,7 +550,7 @@ export default function Portfolio() {
           </section>
 
           {/* Contact */}
-          <section id="contact" className="scroll-mt-20 lg:scroll-mt-16">
+          <section id="contact" className="scroll-mt-28 lg:scroll-mt-16">
             <SectionHeading index="05">Contact</SectionHeading>
             <Card className="bg-gradient-to-br from-panel to-raise">
               <h3 className="font-display text-3xl md:text-4xl font-bold tracking-tight">Let's talk.</h3>

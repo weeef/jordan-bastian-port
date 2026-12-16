@@ -32,7 +32,7 @@ export const HABIT = {
     ['Live chat, plus boards that last.', 'Speech bubbles and a chat log for the moment, and a board in every room with votes and reply notifications. A Go server moves every avatar on its own tick over WebSockets, and Postgres keeps accounts and threads.'],
     ['Private by default.', "No email or phone number. Anonymous names stay the same within a room for a day but can't be linked across rooms, and teen accounts get a personal-info filter."],
   ],
-  links: [],
+  links: [['Read the case study', '/habit/', 'doc']],
 };
 
 export const COMMAND_CENTER = {
