@@ -188,7 +188,7 @@ export const STORY = [
 ];
 
 export const HOBBIES = [
-  ['Local LLMs & AI', 'Running open-source models on my own machine with LM Studio to see what they can do.'],
+  ['Local LLMs & AI', 'Running open-source models on my own machine with LM Studio to see what they can do. The dream is a rig that can run a 512B-parameter model locally.'],
   ['3D Printing', 'Designing and printing parts I actually use, plus quick prototypes.'],
   ['Fitness', "I'm a regular at the gym. Sticking to a routine there helps keep the rest of my life balanced."],
   ['Pickleball', 'Playing with friends whenever we can get a court.'],
