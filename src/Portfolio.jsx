@@ -286,13 +286,22 @@ export default function Portfolio() {
         {/* Profile: pinned on the left on desktop */}
         <header className="pt-32 pb-16 lg:sticky lg:top-0 lg:h-screen lg:w-[42%] lg:py-16 lg:flex lg:flex-col lg:justify-between lg:overflow-y-auto">
           <div>
+            {/* The ring is drawn inside the photo's box, so the sidebar's scroll area can't clip it
+                and the photo lines up with the name below. */}
             <div className="flex items-center gap-4 mb-6">
-              <img src="/images/headshot.jpg" alt="Jordan Bastian" className="w-16 h-16 rounded-full object-cover ring-2 ring-accent/50 ring-offset-4 ring-offset-canvas" />
-              <p className="font-mono text-xs text-dim leading-relaxed">
-                <span className="inline-block w-2 h-2 rounded-full bg-accent mr-2 animate-pulse motion-reduce:animate-none" />
-                Open to new roles<br />
-                <MapPin className="inline w-3 h-3 mr-1 -mt-0.5" />Seattle, WA · remote OK
-              </p>
+              <div className="shrink-0 rounded-full p-1 border-2 border-accent/50">
+                <img src="/images/headshot.jpg" alt="Jordan Bastian" className="block w-16 h-16 rounded-full object-cover" />
+              </div>
+              <ul className="grid grid-cols-[0.75rem_1fr] items-center gap-x-2 gap-y-1 font-mono text-xs text-dim">
+                <li className="contents">
+                  <span className="justify-self-center w-2 h-2 rounded-full bg-accent animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+                  <span>Open to new roles</span>
+                </li>
+                <li className="contents">
+                  <MapPin className="w-3 h-3" aria-hidden="true" />
+                  <span>Seattle, WA · remote OK</span>
+                </li>
+              </ul>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight">Jordan Bastian</h1>
             <p className="mt-3 text-lg text-fg font-medium">
@@ -319,7 +328,10 @@ export default function Portfolio() {
                     <li key={id}>
                       <a href={`#${id}`} onClick={go(id)} className="group flex items-center gap-4 py-2" aria-current={on ? 'true' : undefined}>
                         <span className={`font-mono text-xs ${on ? 'text-accent' : 'text-dim'}`}>0{i + 1}</span>
-                        <span className={`h-px transition-all duration-300 ${on ? 'w-16 bg-accent' : 'w-8 bg-edge group-hover:w-16 group-hover:bg-fg'}`} />
+                        {/* A fixed-width track, so every label starts at the same place */}
+                        <span className="w-16 flex">
+                          <span className={`h-px transition-all duration-300 ${on ? 'w-16 bg-accent' : 'w-8 bg-edge group-hover:w-16 group-hover:bg-fg'}`} />
+                        </span>
                         <span className={`text-xs font-semibold uppercase tracking-widest transition-colors ${on ? 'text-fg' : 'text-dim group-hover:text-fg'}`}>{label}</span>
                       </a>
                     </li>
